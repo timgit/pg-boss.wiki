@@ -19,7 +19,7 @@ var boss = new PgBoss(config);
 One of the following methods must be called in order to start using pg-boss once you've created your instance. Each method emits the `ready` event on success, and the method you choose will be based on your requirements.
 
 ###`start()`
-`start()` is the happy path.  You simply point pg-boss at your database and it will **automatically create the required schema** then emit the `ready` event. In order for this step to be successful, the user account will need the [CREATE](http://www.postgresql.org/docs/9.5/static/sql-grant.html) privilege. For example, the following command grants this privilege.
+`start()` is the happy path.  You simply point pg-boss at your database and it will **automatically create the required schema**. In order for this step to be successful, the user account will need the [CREATE](http://www.postgresql.org/docs/9.5/static/sql-grant.html) privilege. For example, the following command grants this privilege.
 
 ```
 GRANT CREATE ON DATABASE ReallyImportantDb TO importantUser;
@@ -35,24 +35,27 @@ This setup option assumes the required schema is already present in the target d
 
 ## Events
 ### `error`
-You should add a listener to the error event, such as the code below.  This should be the very first line of code you write after creating your instance. It's there to let you know if anything bad ever happens.  Pretty much every database interaction that occurs in pg-boss has a `catch()` that emits an error event. You're welcome.
+You should add a listener to the error event, such as the code below.  Ideally this should be the first line of code you write after connecting to your instance. It's there to let you know if anything bad ever happens during job fetching, monitoring and archiving.
 
 ```
 boss.on('error', error => logger.error(error));
 ```
 
-### `ready`
-The ready event is raised once pg-boss has confirmed the necessary tables exist in your database to begin issuing jobs. The following example assumes your job subscriptions and/or submissions would occur in `init()`.
+### `job`
+The job event is raised each time a subscriber is called for global tracking or logging purposes.  The payload is the same job object that the subscriber will receive with id, name and data properties.
 
-```
-boss.on('ready', init);
+## Publishing
+###`publish(name, data, options)`
 
-function init() {
-  boss.publish('bauce', {eatsABagel: 'like a boss'});
-}
-```
+###`publish(job)`
 
-## Publish
+returns: promise
 
+## Subscribing
+###`subscribe(name, callback)`
 
-## Subscribe
+###`subscribe(name, options, callback)`
+
+returns: undefined
+
+callback will have 2 args, job and callback. The job object will have id, name and data properties, and the callback function should be used to mark the job as completed in the database.  If you forget to mark the job as done, it will expire after a configurable expiration period.
