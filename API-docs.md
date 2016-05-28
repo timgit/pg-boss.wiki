@@ -1,8 +1,7 @@
 # pg-boss API Documentation
-pg-boss exports a class for you to instantiate with your configuration.  It inherits from node's [EventEmitter](https://nodejs.org/api/events.html) class, so you'll want to create listeners on at least a couple events for standard usage.
 
-## Constructor
-Below is an an example of creating an instance of pg-boss using an inline configuration object. Since pg-boss wraps the ever so popular [node-postgres](https://github.com/brianc/node-postgres) library, you can refer to its docs for connection string and object arguments.
+## Setup
+pg-boss exports a class the inherits from node's [EventEmitter](https://nodejs.org/api/events.html). Below is an an example of creating an instance using an inline configuration object. Since pg-boss wraps the ever so popular [node-postgres](https://github.com/brianc/node-postgres) library, you can refer to its docs for connection string and object arguments.
 ```
 const PgBoss = require('pg-boss');
 
@@ -15,8 +14,7 @@ var config = {
 var boss = new PgBoss(config);
 ```
 
-## Setup
-One of the following methods must be called in order to start using pg-boss once you've created your instance. Each method emits the `ready` event on success, and the method you choose will be based on your requirements.
+After creating an instance you'll need to use one of the following methods to start publishing and subscribing to jobs.
 
 ###`start()`
 `start()` is the happy path.  You simply point pg-boss at your database and it will **automatically create the required schema**. In order for this step to be successful, the user account will need the [CREATE](http://www.postgresql.org/docs/9.5/static/sql-grant.html) privilege. For example, the following command grants this privilege.
