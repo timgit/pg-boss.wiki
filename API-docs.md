@@ -1,7 +1,7 @@
 # pg-boss API Documentation
 
 ## Setup
-pg-boss exports a class the inherits from node's [EventEmitter](https://nodejs.org/api/events.html). Below is an an example of creating an instance using an inline configuration object. Since pg-boss wraps the ever so popular [node-postgres](https://github.com/brianc/node-postgres) library, you can refer to its docs for connection string and object arguments.
+pg-boss exports a class that inherits from node's [EventEmitter](https://nodejs.org/api/events.html). Below is an example of creating an instance using a config object. Since pg-boss wraps the ever so popular [node-postgres](https://github.com/brianc/node-postgres) library, you can also simply pass a connection string.
 ```
 const PgBoss = require('pg-boss');
 
