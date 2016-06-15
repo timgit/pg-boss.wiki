@@ -1,34 +1,38 @@
-# pg-boss API Documentation
+Following is the API documentation for pg-boss. When options are specified in arguments for various methods, refer to the [Configuration](https://github.com/timgit/pg-boss/wiki/Configuration) page for documentation.
 
-## Setup
-pg-boss exports a class that inherits from node's [EventEmitter](https://nodejs.org/api/events.html). Below is an example of creating an instance using a config object. Since pg-boss wraps the ever so popular [node-postgres](https://github.com/brianc/node-postgres) library, you can also simply pass a connection string.
-```
-const PgBoss = require('pg-boss');
+## Initialization
 
-var config = {
-  database: "ReallyImportantDb",
-  user: "importantUser",
-  password": "12201fe5e202883bd45fc97e87366ea05183e0e4"
-};
+###`new PgBoss(string | object);`
 
-var boss = new PgBoss(config);
-```
+* The string argument is a PostgreSQL connection string in one of the formats specified by the [pg](https://github.com/brianc/node-postgres) package, one of the dependencies of this library.  Some examples are currently posted in the [pg docs](https://github.com/brianc/node-postgres/wiki/pg).
 
-After creating an instance you'll need to use one of the following methods to start publishing and subscribing to jobs.
+* The object argument contains database as well as other advanced initialization options.
 
-###`start()`
-`start()` is the happy path.  You simply point pg-boss at your database and it will **automatically create the required schema**. In order for this step to be successful, the user account will need the [CREATE](http://www.postgresql.org/docs/9.5/static/sql-grant.html) privilege. For example, the following command grants this privilege.
+Since the new() operator is used, this method is synchronous and used primarily for option parsing and validation.  Any errors in configuration are thrown.
+
+###*promise* `start()`
+Calling `start()` is required in order to use pg-boss.  `start()` start will begin monitoring the job storage to expire and archive jobs on the configured intervals.
+
+If the job schema objects are not detected in the specified database, **pg-boss will automatically create them**. In order for this step to be successful, the user account will need the [CREATE](http://www.postgresql.org/docs/9.5/static/sql-grant.html) privilege. For example, the following command grants this privilege.
 
 ```
 GRANT CREATE ON DATABASE ReallyImportantDb TO importantUser;
 ```
 
-By default, a schema named `pgboss` will be created.  You can override this by passing a `schema` configuration setting.
+If the CREATE privilege cannot be granted, you can use the static function PgBoss.getConstructionPlans() method to export the SQL required to manually create the objects in the target database.
 
-### `connect()`
-`connect()` verifies the necessary job storage is present in the database then emits the `ready` event.  
 
-This setup option assumes the required schema is already present in the target database, so it may be desirable if you are forking worker instances using [cluster](https://nodejs.org/api/cluster.html) or in a multi-server architecture. You may also opt for `connect()` if you've manually created the required schema since your run-time user account doesn't have `CREATE` privilege.
+###*promise* `stop()`
+The opposite of `start()`.  All job monitoring will be stopped and workers will no longer raise job events.
+
+
+###*promise* `connect()`
+`connect()` succeeds if the required schema is present in the database.  `connect()` is used for secondary workers running in other processes or servers.
+
+
+###*promise* `disconnect()`
+The opposite of `connect()`.  All workers will no longer raise job events.
+
 
 
 ## Events
@@ -42,18 +46,14 @@ boss.on('error', error => logger.error(error));
 ### `job`
 The job event is raised each time a subscriber is called for global tracking or logging purposes.  The payload is the same job object that the subscriber will receive with id, name and data properties.
 
-## Publishing
-###`publish(name, data, options)`
 
-###`publish(job)`
+## Jobs
+###*promise* `publish(name, data, options)`
+###*promise* `publish(job)`
 
-returns: promise
+###*promise* `cancel(id)`
 
-## Subscribing
-###`subscribe(name, callback)`
-
-###`subscribe(name, options, callback)`
-
-returns: undefined
+###*promise* `subscribe(name, callback)`
+###*promise* `subscribe(name, options, callback)`
 
 callback will have 2 args, job and callback. The job object will have id, name and data properties, and the callback function should be used to mark the job as completed in the database.  If you forget to mark the job as done, it will expire after a configurable expiration period.
