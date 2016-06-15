@@ -48,12 +48,15 @@ The job event is raised each time a subscriber is called for global tracking or 
 
 
 ## Jobs
-###*promise* `publish(name, data, options)`
-###*promise* `publish(job)`
+###*promise* `publish(string name, object data, object options)`
+###*promise* `publish(object)`
 
-###*promise* `cancel(id)`
 
-###*promise* `subscribe(name, callback)`
-###*promise* `subscribe(name, options, callback)`
+
+###*promise* `cancel(string id)`
+
+`cancel()` will cancel a pending job.  This would likely only be used for delayed jobs.
+
+###*promise* `subscribe(string name, [object options,] function callback)`
 
 callback will have 2 args, job and callback. The job object will have id, name and data properties, and the callback function should be used to mark the job as completed in the database.  If you forget to mark the job as done, it will expire after a configurable expiration period.
