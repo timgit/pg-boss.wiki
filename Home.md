@@ -1,1 +1,2 @@
-Welcome to the pg-boss wiki!
+* [API](https://github.com/timgit/pg-boss/wiki/API)
+* [Configuration](https://github.com/timgit/pg-boss/wiki/Configuration)
