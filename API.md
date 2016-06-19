@@ -2,7 +2,7 @@ Following is the API documentation for pg-boss. When options are specified in ar
 
 ## Initialization
 
-####`new PgBoss(string | object);`
+#### `new PgBoss(string | object);`
 
 * The string argument is a PostgreSQL connection string in one of the formats specified by the [pg](https://github.com/brianc/node-postgres) package, one of the dependencies of this library.  Some examples are currently posted in the [pg docs](https://github.com/brianc/node-postgres/wiki/pg).
 
@@ -10,53 +10,90 @@ Following is the API documentation for pg-boss. When options are specified in ar
 
 Since the new() operator is used, this method is synchronous and used primarily for option parsing and validation.  Any errors in configuration are thrown.
 
-####*promise* `start()`
+#### *promise* `start()`
 Calling `start()` is required in order to use pg-boss.  `start()` will begin monitoring the job storage to expire and archive jobs on the configured intervals.
 
 If the job schema objects are not detected in the specified database, **pg-boss will automatically create them**. In order for this step to be successful, the user account will need the [CREATE](http://www.postgresql.org/docs/9.5/static/sql-grant.html) privilege. For example, the following command grants this privilege.
 
-```
+```sql
 GRANT CREATE ON DATABASE ReallyImportantDb TO mostvaluableperson;
 ```
 
 If the CREATE privilege is not an option (so sad), you can still use the static function `PgBoss.getConstructionPlans()` method to export the SQL required to manually create the objects in the target database.  Keep in mind you will also need to monitor future releases for schema changes (schema property in [version.json](https://github.com/timgit/pg-boss/blob/master/version.json)) and manually apply them via the static function `PgBoss.getMigrationPlans()`.
 
 
-####*promise* `stop()`
+#### *promise* `stop()`
 The opposite of `start()`.  All job monitoring will be stopped and workers will no longer raise job events.
 
 
-####*promise* `connect()`
+#### *promise* `connect()`
 `connect()` succeeds if the required schema is present in the database.  `connect()` is used for secondary workers running in other processes or servers.
 
 
-####*promise* `disconnect()`
+#### *promise* `disconnect()`
 The opposite of `connect()`.  All workers will no longer raise job events.
 
 
 ## Jobs
-####*promise* `publish(string name, object data, object options)`
-####*promise* `publish(object)`
+### Publishing
+#### *promise* `publish(string name [, object data, object options])`
+
+##### Arguments
+**name**: string, job name  
+**data**: object, job data  
+**options**: object, [publish options](https://github.com/timgit/pg-boss/wiki/Configuration#publish-options)
+
+```js
+var payload = {
+    email: "billybob@veganplumbing.com",
+    name: "Billy Bob"
+};
+
+var options =   {
+    startIn: "1 minute",
+    retryLimit: 2
+};
+
+boss.publish('email-send-welcome', payload, options)
+  .then(jobId => console.log(`job ${jobId} submitted`));
+```
+
+#### *promise* `publish(object request)`
+
+request: object
+
+This overload of publish() is for conditionally including data or options based on keys in an object, such as the following.
+
+```js
+boss.publish({
+  name: 'database-backup',
+  options: { retryLimit: 1 }
+})
+.then(jobId => console.log(`job ${jobId} submitted`));
+```
 
 
-####*promise* `cancel(string id)`
+### Subscribing
 
-`cancel()` will cancel a pending job.  This would likely only be used for delayed jobs.
-
-The promise will resolve on a successful cancel, or reject if the job could not be cancelled.
-
-####*promise* `subscribe(string name, [object options,] function(job, callback) handler)`
+#### *promise* `subscribe(string name, [object options,] function(job, callback) handler)`
 
 handler will have 2 args, job and callback. The job object will have id, name and data properties, and the callback function should be used to mark the job as completed in the database.  If you forget to use the callback to mark the job as completed, it will expire after the configured expiration period.
 
 subscribe() will resolve on a successful subscription, or reject if the request failed for any reason.
 
+### Canceling
+
+#### *promise* `cancel(string id)`
+
+`cancel()` will cancel a pending job.  This would likely only be used for delayed jobs.
+
+The promise will resolve on a successful cancel, or reject if the job could not be cancelled.
 
 ## Events
 #### `error`
-The error event is raised from any errors that may occur during internal job fetching, monitoring and archiving activities. While not required, adding a listener to the error event in strongly encouraged. Ideally, code such as the following would be used after creating your instance before `start()` is called.
+The error event is raised from any errors that may occur during internal job fetching, monitoring and archiving activities. While not required, adding a listener to the error event is strongly encouraged. Ideally, code such as the following would be used after creating your instance before `start()` is called.
 
-```
+```js
 boss.on('error', error => logger.error(error));
 ```
 
