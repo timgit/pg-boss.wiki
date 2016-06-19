@@ -54,13 +54,13 @@ subscribe() will resolve on a successful subscription, or reject if the request 
 
 ## Events
 #### `error`
-While not required, adding a listener to the error event in strongly encouraged. Ideally, code such as the following should be the first line of code you write after creating or starting your instance. It's there to let you know if anything bad happens during background job fetching, monitoring and archiving.
+The error event is raised from any errors that may occur during internal job fetching, monitoring and archiving activities. While not required, adding a listener to the error event in strongly encouraged. Ideally, code such as the following would be used after creating your instance before `start()` is called.
 
 ```
 boss.on('error', error => logger.error(error));
 ```
 
-**Error events are not raised for direct calls to the API. They do not take away the need for catch() handlers, which is also strongly encouraged.**
+**Note: Since error events are only raised during internal housekeeping activities, they are not raised for direct API calls, where promise `catch()` handlers should be used.**
 
 #### `job`
-The job event is raised each time a subscriber is called for global tracking or logging purposes.  The payload is the same job object that the subscriber will receive with id, name and data properties.
+When a job is found and processed, the subscriber's callback is called *and* a `job` event is raised.  Adding a listener to the job event is completely optional, but you may wish to use it for global job logging or tracking purposes.  The payload is the same job object that the subscriber's callback receives with id, name and data properties.
