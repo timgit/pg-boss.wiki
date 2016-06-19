@@ -1,5 +1,24 @@
 Following is the API documentation for pg-boss. When options are specified in arguments for various methods, refer to the [Configuration](https://github.com/timgit/pg-boss/wiki/Configuration) page for documentation.
 
+- [Initialization](#initialization)
+	- [`new PgBoss(string | object);`](#new-pgbossstring-object)
+	- [*promise* `start()`](#promise-start)
+	- [*promise* `stop()`](#promise-stop)
+	- [*promise* `connect()`](#promise-connect)
+	- [*promise* `disconnect()`](#promise-disconnect)
+- [Jobs](#jobs)
+	- [Publishing](#publishing)
+		- [*promise* `publish(string name [, object data, object options])`](#promise-publishstring-name-object-data-object-options)
+		- [*promise* `publish(object request)`](#promise-publishobject-request)
+	- [Subscribing](#subscribing)
+		- [*promise* `subscribe(string name, [object options,] function(job, callback) handler)`](#promise-subscribestring-name-object-options-functionjob-callback-handler)
+	- [Canceling](#canceling)
+		- [*promise* `cancel(string id)`](#promise-cancelstring-id)
+- [Events](#events)
+	- [`error`](#error)
+	- [`job`](#job)
+
+
 ## Initialization
 
 #### `new PgBoss(string | object);`
