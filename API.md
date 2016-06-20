@@ -30,6 +30,12 @@ Following is the API documentation for pg-boss. When options are specified in ar
 Since the new() operator is used, this method is synchronous and used primarily for option parsing and validation.  Any errors in configuration are thrown.
 
 #### *promise* `start()`
+
+##### Resolves
+- PgBoss instance
+
+The instance resolved in the promise is the same one used during invocation and included for convenience.
+
 Calling `start()` is required in order to use pg-boss.  `start()` will begin monitoring the job storage to expire and archive jobs on the configured intervals.
 
 If the job schema objects are not detected in the specified database, **pg-boss will automatically create them**. In order for this step to be successful, the user account will need the [CREATE](http://www.postgresql.org/docs/9.5/static/sql-grant.html) privilege. For example, the following command grants this privilege.
@@ -46,8 +52,13 @@ The opposite of `start()`.  All job monitoring will be stopped and workers will 
 
 
 #### *promise* `connect()`
-`connect()` succeeds if the required schema is present in the database.  `connect()` is used for secondary workers running in other processes or servers.
 
+##### Resolves
+- PgBoss instance
+
+The instance resolved in the promise is the same one used during invocation and included for convenience.
+
+`connect()` is used for secondary workers running in other processes or servers, with the assumption that `start()` was previously used against this database instance. `connect()` doesn't start job monitoring or archiving intervals like `start()`, so it can be called by as many secondary processes as needed. `connect()` will resolve the promise if the required schema and version is present in the database or reject if not.
 
 #### *promise* `disconnect()`
 The opposite of `connect()`.  All workers will no longer raise job events.
@@ -58,9 +69,12 @@ The opposite of `connect()`.  All workers will no longer raise job events.
 #### *promise* `publish(string name [, object data, object options])`
 
 ##### Arguments
-**name**: string, job name  
-**data**: object, job data  
-**options**: object, [publish options](https://github.com/timgit/pg-boss/wiki/Configuration#publish-options)
+- **name**: string, job name  
+- **data**: object, job data  
+- **options**: object, [publish options](https://github.com/timgit/pg-boss/wiki/Configuration#publish-options)
+
+##### Resolves
+- **id**: string, job uuid
 
 ```js
 var payload = {
@@ -79,7 +93,15 @@ boss.publish('email-send-welcome', payload, options)
 
 #### *promise* `publish(object request)`
 
-request: object
+##### Arguments
+- **request**: object
+  - `name`: string
+  - `data`: object
+  - `options`: object
+
+##### Resolves
+- **id**: string, job uuid
+: object
 
 This overload of publish() is for conditionally including data or options based on keys in an object, such as the following.
 
@@ -95,6 +117,11 @@ boss.publish({
 ### Subscribing
 
 #### *promise* `subscribe(string name, [object options,] function(job, callback) handler)`
+
+##### Arguments
+- name: string, job name
+- options: optional object, [job subscribe options](https://github.com/timgit/pg-boss/wiki/Configuration#subscribe-options)
+- handler: function(job, callback)
 
 handler will have 2 args, job and callback. The job object will have id, name and data properties, and the callback function should be used to mark the job as completed in the database.  If you forget to use the callback to mark the job as completed, it will expire after the configured expiration period.
 
