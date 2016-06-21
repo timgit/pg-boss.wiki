@@ -5,13 +5,10 @@
 	- [*promise* `connect()`](#promise-connect)
 	- [*promise* `disconnect()`](#promise-disconnect)
 - [Jobs](#jobs)
-	- [Publishing](#publishing)
-		- [*promise* `publish(string name [, object data, object options])`](#promise-publishstring-name-object-data-object-options)
-		- [*promise* `publish(object request)`](#promise-publishobject-request)
-	- [Subscribing](#subscribing)
-		- [*promise* `subscribe(string name, [object options,] function(job, callback) handler)`](#promise-subscribestring-name-object-options-functionjob-callback-handler)
-	- [Canceling](#canceling)
-		- [*promise* `cancel(string id)`](#promise-cancelstring-id)
+	- [*promise* `publish(string name [, object data, object options])`](#promise-publishstring-name-object-data-object-options)
+	- [*promise* `publish(object request)`](#promise-publishobject-request)
+	- [*promise* `subscribe(string name, [object options,] function(job, callback) handler)`](#promise-subscribestring-name-object-options-functionjob-callback-handler)
+	- [*promise* `cancel(string id)`](#promise-cancelstring-id)
 - [Events](#events)
 	- [`error`](#error)
 	- [`job`](#job)
@@ -63,7 +60,7 @@ The opposite of `connect()`.  All workers will no longer raise job events.
 
 
 ## Jobs
-### Publishing
+
 #### *promise* `publish(string name [, object data, object options])`
 
 ##### Arguments
@@ -111,9 +108,6 @@ boss.publish({
 .then(jobId => console.log(`job ${jobId} submitted`));
 ```
 
-
-### Subscribing
-
 #### *promise* `subscribe(string name, [object options,] function(job, callback) handler)`
 
 ##### Arguments
@@ -125,8 +119,6 @@ boss.publish({
 subscribe() will resolve on a successful subscription, or reject if the request failed for any reason.
 
 handler will have 2 args, job and callback. The job object will have id, name and data properties, and the callback function should be used to mark the job as completed in the database.  If you forget to use the callback to mark the job as completed, it will expire after the configured expiration period.  The default expiration can be found in the [configuration docs](https://github.com/timgit/pg-boss/wiki/Configuration#job-expiration).
-
-### Canceling
 
 #### *promise* `cancel(string id)`
 
