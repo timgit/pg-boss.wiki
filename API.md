@@ -71,7 +71,7 @@ The opposite of `connect()`.  All workers will no longer raise job events.
 - **options**: object, [publish options](https://github.com/timgit/pg-boss/wiki/Configuration#publish-options)
 
 ##### Resolves
-- **id**: string, job uuid
+- **id**: string, job uuid, *(id may be null when using [job throttling options](https://github.com/timgit/pg-boss/wiki/Configuration#throttled-jobs))*
 
 ```js
 var payload = {

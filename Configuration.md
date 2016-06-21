@@ -1,4 +1,4 @@
-pg-boss can be customized using configuration options when an instance is created (the constructor argument), during publishing as well as subscribing. 
+pg-boss can be customized using configuration options when an instance is created (the constructor argument), during publishing as well as subscribing.
 
 * [Constructor Options](#constructor-options)
   * [Database options](#database-options)
@@ -89,7 +89,7 @@ When `archiveCheckIntervalSeconds` is specified, `archiveCheckInterval` is ignor
 * **startIn** int or string
   * int: milliseconds to delay starting the job
   * string: PostgreSQL interval to delay starting the job
-                   
+
     Default: 0
 
 ### Throttled jobs
@@ -97,7 +97,11 @@ When `archiveCheckIntervalSeconds` is specified, `archiveCheckInterval` is ignor
 * **singletonMinutes**, int
 * **singletonHours**, int
 * **singletonDays**, int
- 
+
+'singleton' in this usage should be translated as 'once every n units', where units could be seconds, minutes, hours or days.  This option is set on the publish side of the API since jobs may or may not be created based on the existence of other jobs.
+
+For exampe, if you set the `singletonMinutes` to 1, then submit 2 jobs within a minute, only the first job will be accepted and resolve a job id.  The second request will be discarded, but resolve a null instead of an id.
+
 Order of precedence for throttling is least to greatest. For example, if `singletonSeconds` is set, `singletonMinutes` is ignored.
 
 ### Job retries
