@@ -124,7 +124,7 @@ boss.publish({
 
 subscribe() will resolve on a successful subscription, or reject if the request failed for any reason.
 
-handler will have 2 args, job and callback. The job object will have id, name and data properties, and the callback function should be used to mark the job as completed in the database.  If you forget to use the callback to mark the job as completed, it will expire after the configured expiration period.  The default expiration period can be found in the [configuration docs](https://github.com/timgit/pg-boss/wiki/Configuration#job-expiration-options).
+handler will have 2 args, job and callback. The job object will have id, name and data properties, and the callback function should be used to mark the job as completed in the database.  If you forget to use the callback to mark the job as completed, it will expire after the configured expiration period.  The default expiration can be found in the [configuration docs](https://github.com/timgit/pg-boss/wiki/Configuration#job-expiration).
 
 ### Canceling
 
@@ -146,3 +146,23 @@ boss.on('error', error => logger.error(error));
 
 #### `job`
 When a job is found and processed, the subscriber's callback is called *and* a `job` event is raised.  Adding a listener to the job event is completely optional, but you may wish to use it for global job logging or tracking purposes.  The payload is the same job object that the subscriber's handler function receives with id, name and data properties.
+
+## Static functions
+
+The following static functions are not required during normal operations, but are intended to assist in schema creation or migration if run-time privileges do not allow schema changes.
+
+#### `string getConstructionPlans(string schema)`
+
+##### Arguments
+- schema: string, database schema name
+
+Returns the SQL commands required for manual creation of the required schema.
+
+#### `string getMigrationPlans(string schema, string version, boolean uninstall)`
+
+##### Arguments
+- schema: string, database schema name
+- version: string, target schema version to migrate
+- uninstall: boolean, reverts to the previous version if true
+
+Returns the SQL commands required to manually migrate to or from the specified version.
