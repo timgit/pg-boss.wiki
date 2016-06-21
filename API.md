@@ -12,6 +12,8 @@
 - [Events](#events)
   - [`error`](#error)
   - [`job`](#job)
+  - [`archived`](#archived)
+  - [`expired`](#expired)
 - [Static functions](#static-functions)
   - [`string getConstructionPlans(string schema)`](#string-getconstructionplansstring-schema)
   - [`string getMigrationPlans(string schema, string version, boolean uninstall)`](#string-getmigrationplansstring-schema-string-version-boolean-uninstall)
@@ -140,6 +142,14 @@ boss.on('error', error => logger.error(error));
 
 #### `job`
 When a job is found and processed, the subscriber's callback is called *and* a `job` event is raised.  Adding a listener to the job event is completely optional, but you may wish to use it for global job logging or tracking purposes.  The payload is the same job object that the subscriber's handler function receives with id, name and data properties.
+
+#### `archived`
+
+`archived` is raised each time 1 or more jobs are archived.  The payload is an integer representing the number of jobs archived.
+
+#### `expired`
+
+`expired` is raised each time 1 or more jobs are expired.  The payload is an integer representing the number of jobs expired.
 
 ## Static functions
 
