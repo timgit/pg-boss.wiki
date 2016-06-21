@@ -1,5 +1,3 @@
-Following is the API documentation for pg-boss. When options are specified in arguments for various methods, refer to the [Configuration](https://github.com/timgit/pg-boss/wiki/Configuration) page for documentation.
-
 - [Initialization](#initialization)
 	- [`new PgBoss(string | object);`](#new-pgbossstring-object)
 	- [*promise* `start()`](#promise-start)
@@ -25,7 +23,7 @@ Following is the API documentation for pg-boss. When options are specified in ar
 
 * The string argument is a PostgreSQL connection string in one of the formats specified by the [pg](https://github.com/brianc/node-postgres) package, one of the dependencies of this library.  Some examples are currently posted in the [pg docs](https://github.com/brianc/node-postgres/wiki/pg).
 
-* The object argument contains database as well as other advanced initialization options.
+* The object argument contains database as well as other [advanced initialization options](https://github.com/timgit/pg-boss/wiki/Configuration#constructor-options).
 
 Since the new() operator is used, this method is synchronous and used primarily for option parsing and validation.  Any errors in configuration are thrown.
 
@@ -58,7 +56,7 @@ The opposite of `start()`.  All job monitoring will be stopped and workers will 
 
 The instance resolved in the promise is the same one used during invocation and included for convenience.
 
-`connect()` is used for secondary workers running in other processes or servers, with the assumption that `start()` was previously used against this database instance. `connect()` doesn't start job monitoring or archiving intervals like `start()`, so it can be called by as many secondary processes as needed. `connect()` will resolve the promise if the required schema and version is present in the database or reject if not.
+`connect()` is used for secondary workers running in other processes or servers, with the assumption that `start()` was previously used against this database instance. `connect()` doesn't start job expiration monitoring or archiving intervals like `start()`, so it should be used by as many secondary processes as needed. `connect()` will resolve the promise if the required schema and version is present in the database or reject if not.
 
 #### *promise* `disconnect()`
 The opposite of `connect()`.  All workers will no longer raise job events.
@@ -123,9 +121,10 @@ boss.publish({
 - options: optional object, [job subscribe options](https://github.com/timgit/pg-boss/wiki/Configuration#subscribe-options)
 - handler: function(job, callback)
 
-handler will have 2 args, job and callback. The job object will have id, name and data properties, and the callback function should be used to mark the job as completed in the database.  If you forget to use the callback to mark the job as completed, it will expire after the configured expiration period.
 
 subscribe() will resolve on a successful subscription, or reject if the request failed for any reason.
+
+handler will have 2 args, job and callback. The job object will have id, name and data properties, and the callback function should be used to mark the job as completed in the database.  If you forget to use the callback to mark the job as completed, it will expire after the configured expiration period.  The default expiration period can be found in the [configuration docs](https://github.com/timgit/pg-boss/wiki/Configuration#job-expiration-options).
 
 ### Canceling
 
@@ -137,7 +136,7 @@ The promise will resolve on a successful cancel, or reject if the job could not 
 
 ## Events
 #### `error`
-The error event is raised from any errors that may occur during internal job fetching, monitoring and archiving activities. While not required, adding a listener to the error event is strongly encouraged. Ideally, code such as the following would be used after creating your instance before `start()` is called.
+The error event is raised from any errors that may occur during internal job fetching, monitoring and archiving activities. While not required, adding a listener to the error event is strongly encouraged. Ideally, code such as the following would be used after creating your instance before `start()` or `connect()` is called.
 
 ```js
 boss.on('error', error => logger.error(error));
@@ -146,4 +145,4 @@ boss.on('error', error => logger.error(error));
 **Note: Since error events are only raised during internal housekeeping activities, they are not raised for direct API calls, where promise `catch()` handlers should be used.**
 
 #### `job`
-When a job is found and processed, the subscriber's callback is called *and* a `job` event is raised.  Adding a listener to the job event is completely optional, but you may wish to use it for global job logging or tracking purposes.  The payload is the same job object that the subscriber's callback receives with id, name and data properties.
+When a job is found and processed, the subscriber's callback is called *and* a `job` event is raised.  Adding a listener to the job event is completely optional, but you may wish to use it for global job logging or tracking purposes.  The payload is the same job object that the subscriber's handler function receives with id, name and data properties.
