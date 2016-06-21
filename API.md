@@ -94,7 +94,7 @@ boss.publish('email-send-welcome', payload, options)
 - **request**: object
   - `name`: string
   - `data`: object
-  - `options`: object
+  - `options`: object, [publish options](https://github.com/timgit/pg-boss/wiki/Configuration#publish-options)
 
 ##### Resolves
 - **id**: string, job uuid
