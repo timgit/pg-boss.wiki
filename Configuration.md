@@ -87,7 +87,7 @@ When `archiveCheckIntervalSeconds` is specified, `archiveCheckInterval` is ignor
 
 ### Delayed jobs
 * **startIn** int or string
-  * int: milliseconds to delay starting the job
+  * int: seconds to delay starting the job
   * string: PostgreSQL interval to delay starting the job
 
     Default: 0
