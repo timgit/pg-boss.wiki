@@ -9,6 +9,8 @@
   - [*promise* `publish(object request)`](#promise-publishobject-request)
   - [*promise* `subscribe(string name, [object options,] function(job, callback) handler)`](#promise-subscribestring-name-object-options-functionjob-callback-handler)
   - [*promise* `cancel(string id)`](#promise-cancelstring-id)
+  - [*promise* `fetch(string name)`](#promise-fetchstring-name)
+  - [*promise* `complete(string id)`](#promise-completestring-id)
 - [Events](#events)
   - [`error`](#error)
   - [`job`](#job)
@@ -99,8 +101,7 @@ boss.publish('email-send-welcome', payload, options)
   - `options`: object, [publish options](https://github.com/timgit/pg-boss/wiki/Configuration#publish-options)
 
 ##### Resolves
-- **id**: string, job uuid
-: object
+- **id**: string, job uuid, *(id may be null when using [job throttling options](https://github.com/timgit/pg-boss/wiki/Configuration#throttled-jobs))*
 
 This overload of publish() is for conditionally including data or options based on keys in an object, such as the following.
 
@@ -126,9 +127,28 @@ handler will have 2 args, job and callback. The job object will have id, name an
 
 #### *promise* `cancel(string id)`
 
-`cancel()` will cancel a pending job.  This would likely only be used for delayed jobs.
+Cancels a pending job.  This would likely only be used for delayed jobs.
 
 The promise will resolve on a successful cancel, or reject if the job could not be cancelled.
+
+#### *promise* `fetch(string name)`
+
+##### Arguments
+- **name**: string, job name
+
+##### Resolves
+- **job**: job object, `null` if none found
+
+Fetches a job by name.  If a job is available it will be returned.  Otherwise `null` will be returned.  
+
+Typically, you'd use `subscribe()` for automated processing for new jobs by a team of internal workers within pg-boss.  However, you may wish to provide jobs via other entry points, such as a web API. If a job is fetched manually, you will also need to use `complete()` to mark it as completed or it will be flagged as expired after the configured timeout.
+
+#### *promise* `complete(string id)`
+
+Completes an active job.  This would likely only be used with `fetch()`.
+
+The promise will resolve on a successful completion, or reject if the job could not be completed.
+
 
 ## Events
 #### `error`
