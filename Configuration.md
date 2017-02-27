@@ -114,7 +114,7 @@ Order of precedence for throttling is least to greatest. For example, if `single
 
 * **expireIn**, string, PostgreSQL interval
 
-    Default: 5 minutes
+    Default: 15 minutes
 
 ## Subscribe Options
 
