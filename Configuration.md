@@ -17,6 +17,7 @@ pg-boss can be customized using configuration options when an instance is create
 #### Database options
 * **user** - string, *required*
 * **password** - string, *required*
+* **database** - string, *required*
 * **host** - string
 
     Default: "127.0.0.1"
