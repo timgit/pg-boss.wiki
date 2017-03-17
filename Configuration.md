@@ -28,11 +28,15 @@ pg-boss can be customized using configuration options when an instance is create
 
 * **schema** - string
 
-    Default: "pgboss".  Only alphanumeric and underscore allowed, length: <= 20 characters
+    Default: "pgboss".  Only alphanumeric and underscore allowed, length: <= 50 characters
 
 * **uuid** - string
 
     Default: "v1". uuid format used, "v1" or "v4"
+
+* **poolSize** - int
+
+    Default: 10.  Maximum number of connections that will be shared by all subscriptions in this instance.
 
 #### Job fetch options
 * **newJobCheckInterval**, int
@@ -122,3 +126,13 @@ Order of precedence for throttling is least to greatest. For example, if `single
 * **teamSize**, int
 
     Default: 1. How many workers will listen concurrently for this job name.  Some jobs need more concurrency than others these days.
+
+* **newJobCheckInterval**, int
+
+    interval to check for new jobs in milliseconds, must be >=100
+
+* **newJobCheckIntervalSeconds**, int
+
+    Default: 1. interval to check for new jobs in seconds, must be >=1
+
+  When `newJobCheckIntervalSeconds` is specified, `newJobCheckInterval` is ignored.
