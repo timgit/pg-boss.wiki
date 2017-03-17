@@ -97,13 +97,25 @@ When `archiveCheckIntervalSeconds` is specified, `archiveCheckInterval` is ignor
 
     Default: 0
 
+### Unique jobs
+* **singletonKey** string
+
+Only allows 1 job (within the same name) to be queued or active with the same singletonKey.
+
+```js
+publish('my-job', {singletonKey: '123'}) //successfully resolves a jobId and becomes queued
+publish('my-job', {singletonKey: '123'}) //fails to resolve a jobId since the first job is not complete
+```
+
+This can be used in conjunction with throttling explained below.
+
 ### Throttled jobs
 * **singletonSeconds**, int
 * **singletonMinutes**, int
 * **singletonHours**, int
 * **singletonDays**, int
 
-'singleton' in this usage should be translated as 'once every n units', where units could be seconds, minutes, hours or days.  This option is set on the publish side of the API since jobs may or may not be created based on the existence of other jobs.
+Throttling jobs to 'once every n units', where units could be seconds, minutes, hours or days.  This option is set on the publish side of the API since jobs may or may not be created based on the existence of other jobs.
 
 For exampe, if you set the `singletonMinutes` to 1, then submit 2 jobs within a minute, only the first job will be accepted and resolve a job id.  The second request will be discarded, but resolve a null instead of an id.
 
