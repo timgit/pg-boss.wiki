@@ -7,6 +7,7 @@ pg-boss can be customized using configuration options when an instance is create
   * [Job archive options](#job-archive-options)
 * [Publish Options](#publish-options)
   * [Delayed jobs](#delayed-jobs)
+  * [Unique jobs](#unique-jobs)
   * [Job throttling / Rate limiting](#throttled-jobs)
   * [Job retries](#job-retries)
   * [Job expiration](#job-expiration)
