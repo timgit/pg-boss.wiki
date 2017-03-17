@@ -101,7 +101,7 @@ boss.publish('email-send-welcome', payload, options)
   - `options`: object, [publish options](https://github.com/timgit/pg-boss/wiki/Configuration#publish-options)
 
 ##### Resolves
-- **id**: string, job uuid, *(id may be null when using [job throttling options](https://github.com/timgit/pg-boss/wiki/Configuration#throttled-jobs))*
+- **id**: string, job uuid, *(id may be null when using [unique jobs](https://github.com/timgit/pg-boss/wiki/Configuration#unique-jobs) or [throttling](https://github.com/timgit/pg-boss/wiki/Configuration#throttled-jobs))*
 
 This overload of publish() is for conditionally including data or options based on keys in an object, such as the following.
 
