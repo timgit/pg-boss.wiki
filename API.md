@@ -8,6 +8,7 @@
   - [*promise* `publish(string name [, object data, object options])`](#promise-publishstring-name--object-data-object-options)				
   - [*promise* `publish(object request)`](#promise-publishobject-request)
   - [*promise* `subscribe(string name, [object options,] function(job, callback) handler)`](#promise-subscribestring-name-object-options-functionjob-callback-handler)
+  - [*promise* `onExpire(string name, function(job) handler)`](#promise-onexpirestring-name-functionjob-handler)
   - [*promise* `cancel(string id)`](#promise-cancelstring-id)
   - [*promise* `fetch(string name)`](#promise-fetchstring-name)
   - [*promise* `complete(string id)`](#promise-completestring-id)
@@ -127,6 +128,14 @@ boss.publish({
 subscribe() will resolve on a successful subscription, or reject if the request failed for any reason.
 
 handler will have 2 args, job and callback. The job object will have id, name and data properties, and the callback function should be used to mark the job as completed in the database.  If you forget to use the callback to mark the job as completed, it will expire after the configured expiration period.  The default expiration can be found in the [configuration docs](https://github.com/timgit/pg-boss/wiki/Configuration#job-expiration).
+
+#### *promise* `onExpire(string name, function(job) handler)`
+
+##### Arguments
+- name: string, job name
+- handler: function(job)
+
+Subscribes to expired jobs by name. onExpire() resolves on a successful expiration subscription, or reject if the request failed for any reason. 
 
 #### *promise* `cancel(string id)`
 
