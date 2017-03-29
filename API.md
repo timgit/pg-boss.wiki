@@ -135,7 +135,7 @@ handler will have 2 args, job and callback. The job object will have id, name an
 - name: string, job name
 - handler: function(job)
 
-Subscribes to expired jobs by name. onExpire() resolves on a successful expiration subscription, or reject if the request failed for any reason. 
+Subscribes to expired jobs by name. onExpire() resolves on a successful expiration subscription, or rejects if the request failed for any reason. Unlike the emitted event 'expired-job', `onExpire()` is actually an internally persisted job so it will survive a restart. You're welcome. 
 
 #### *promise* `cancel(string id)`
 
