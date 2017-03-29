@@ -11,11 +11,14 @@
   - [*promise* `cancel(string id)`](#promise-cancelstring-id)
   - [*promise* `fetch(string name)`](#promise-fetchstring-name)
   - [*promise* `complete(string id)`](#promise-completestring-id)
+  - [*promise* `fail(string id)`](#promise-failstring-id)
 - [Events](#events)
   - [`error`](#error)
   - [`job`](#job)
+  - [`failed`](#failed)
   - [`archived`](#archived)
-  - [`expired`](#expired)
+  - [`expired-job`](#expired-job)
+  - [`expired-count`](#expired-count)
 - [Static functions](#static-functions)
   - [`string getConstructionPlans(string schema)`](#string-getconstructionplansstring-schema)
   - [`string getMigrationPlans(string schema, string version, boolean uninstall)`](#string-getmigrationplansstring-schema-string-version-boolean-uninstall)
@@ -149,6 +152,11 @@ Completes an active job.  This would likely only be used with `fetch()`.
 
 The promise will resolve on a successful completion, or reject if the job could not be completed.
 
+#### *promise* `fail(string id)`
+
+Marks an active job as failed.  This would likely only be used with `fetch()`.
+
+The promise will resolve on a successful assignment of failure, or reject if the job could not be marked as failed.
 
 ## Events
 #### `error`
@@ -163,13 +171,20 @@ boss.on('error', error => logger.error(error));
 #### `job`
 When a job is found and processed, the subscriber's callback is called *and* a `job` event is raised.  Adding a listener to the job event is completely optional, but you may wish to use it for global job logging or tracking purposes.  The payload is the same job object that the subscriber's handler function receives with id, name and data properties.
 
+#### `failed`
+`failed` is raised for job failures.  This event is triggered automatically if any unhandled errors occur in a `subscribe()`, or manually from `fail(jobId)` or `done(error)` within a subscriber callback.
+
 #### `archived`
 
 `archived` is raised each time 1 or more jobs are archived.  The payload is an integer representing the number of jobs archived.
 
-#### `expired`
+#### `expired-count`
 
-`expired` is raised each time 1 or more jobs are expired.  The payload is an integer representing the number of jobs expired.
+`expired-count` is raised each time 1 or more jobs are expired.  The payload is an integer representing the number of jobs expired.
+
+#### `expired-job`
+
+Each time a job expires, `expired-job` is raised. Adding a listener to this event is completely optional, but you may wish to use it for global job logging or tracking purposes. The payload is the same job object that the subscriber's handler function receives with id, name and data properties.  If you need to react to job expirations for a particular job name, you should use `onExpire()` instead.
 
 ## Static functions
 
