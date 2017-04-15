@@ -183,6 +183,15 @@ When a job is found and processed, the subscriber's callback is called *and* a `
 #### `failed`
 `failed` is raised for job failures.  This event is triggered automatically if any unhandled errors occur in a `subscribe()`, or manually from `fail(jobId)` or `done(error)` within a subscriber callback.
 
+The payload is an object with the job and the error:
+
+```js
+boss.on('failed', failure => {
+  console.error(`Job ${failure.job.name} failed`);
+  console.error(failure.error);
+});
+```
+
 #### `archived`
 
 `archived` is raised each time 1 or more jobs are archived.  The payload is an integer representing the number of jobs archived.
